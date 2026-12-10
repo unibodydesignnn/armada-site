@@ -12,6 +12,7 @@ const silentSound = {
   musicEnabled: false,
   hapticsEnabled: false,
   play() {},
+  handle() {},
   update() {},
   start() {},
 };

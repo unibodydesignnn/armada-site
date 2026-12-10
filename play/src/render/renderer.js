@@ -1151,23 +1151,25 @@ export class ArmadaRenderer {
     const dt = this.lastTimestamp === 0 ? 1 / 60 : Math.min(nowSeconds - this.lastTimestamp, 1 / 15);
     this.lastTimestamp = nowSeconds;
     this.time += dt;
-    if (game.phase === 'menu' && !this.menuView) this.enterMenuView();
-    if (game.phase !== 'menu' && this.menuView) this.leaveMenuView();
-    const wantPlacement = game.phase === 'placement';
-    if (!this.menuView && (this.homeRole !== game.role || this.homePlacement !== wantPlacement)) {
-      this.homePlacement = wantPlacement;
-      this.camera.home = wantPlacement ? this.placementHome : this.fleetHome;
-      this.camera.recenter();
+    if (!this.showcaseMode) {
+      if (game.phase === 'menu' && !this.menuView) this.enterMenuView();
+      if (game.phase !== 'menu' && this.menuView) this.leaveMenuView();
+      const wantPlacement = game.phase === 'placement';
+      if (!this.menuView && (this.homeRole !== game.role || this.homePlacement !== wantPlacement)) {
+        this.homePlacement = wantPlacement;
+        this.camera.home = wantPlacement ? this.placementHome : this.fleetHome;
+        this.camera.recenter();
+      }
+      if (this.menuView && this.menuSideView !== this.seaMenu.sideView) {
+        this.menuSideView = this.seaMenu.sideView;
+        this.camera.home = this.menuSideView ? ArmadaRenderer.sideHome : ArmadaRenderer.menuHome;
+        this.camera.recenter();
+      }
+      this.homeRole = game.role;
+      this.seaMenu.update(dt, game.phase === 'menu');
+      if (game.consumeRecenterRequest()) this.camera.recenter();
+      this.camera.update(dt);
     }
-    if (this.menuView && this.menuSideView !== this.seaMenu.sideView) {
-      this.menuSideView = this.seaMenu.sideView;
-      this.camera.home = this.menuSideView ? ArmadaRenderer.sideHome : ArmadaRenderer.menuHome;
-      this.camera.recenter();
-    }
-    this.homeRole = game.role;
-    this.seaMenu.update(dt, game.phase === 'menu');
-    if (game.consumeRecenterRequest()) this.camera.recenter();
-    this.camera.update(dt);
     game.update(dt);
     this.updateDread(dt);
     const sound = this.sound;
