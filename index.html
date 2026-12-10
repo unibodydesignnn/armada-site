@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Armada — Medieval Naval Warfare (1340)</title>
-  <meta name="description" content="Command a fleet of 14th-century medieval war cogs in the English Channel. Turn-based naval strategy for iPhone and iPad with real-time ocean, wind, fire, and Game Center multiplayer.">
+  <meta name="description" content="Command a 14th-century fleet of war cogs in the English Channel. Play the live 3D browser edition or download Armada for iPhone and iPad.">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
@@ -13,13 +13,16 @@
   <header class="site-nav">
     <div class="container nav-inner">
       <a class="brand" href="./">
-        <img src="images/icon.png" alt="Armada app icon">
+        <img src="images/icon.png" alt="Armada icon">
         <span>ARMADA</span>
       </a>
       <nav class="nav-links">
-        <a href="./" class="active">Overview</a>
+        <a href="#play">Play</a>
+        <a href="#tactics">Tactics</a>
+        <a href="#gallery">Gallery</a>
         <a href="support/">Support</a>
         <a href="privacy/">Privacy</a>
+        <a class="nav-dl" href="#download">Download</a>
       </nav>
     </div>
   </header>
@@ -27,107 +30,184 @@
   <section class="hero">
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="container hero-content">
-      <img class="hero-icon" src="images/icon.png" alt="Armada icon">
+      <img class="hero-icon" src="images/icon.png" alt="Armada App Icon">
       <h1 class="gold-text">ARMADA</h1>
-      <div class="ornament">Anno Domini MCCCXL</div>
-      <p class="hero-sub">Turn-based medieval naval warfare on a living sea, for iPhone and iPad.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#gallery">View Screenshots</a>
-        <a class="btn btn-outline" href="support/">Support &amp; Guide</a>
+      <div class="ornament">
+        <span class="diamond"></span>
+        <span>Anno Domini MCCCXL</span>
+        <span class="diamond"></span>
       </div>
+      <p class="hero-sub">Turn-based medieval naval warfare on a living English Channel—command 14 war cogs, read the wind, and burn the foe&rsquo;s fleet.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#download">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.7-.115 1.85-1 2.96 1.07.08 2.16-.52 2.82-1.33z"/></svg>
+          <span>Download for iOS</span>
+        </a>
+        <a class="btn btn-ghost" href="#play">Play Live in Browser</a>
+      </div>
+      <div class="hero-meta">iPhone &amp; iPad &nbsp;&middot;&nbsp; Metal 3D Ocean &nbsp;&middot;&nbsp; Game Center Multiplayer</div>
     </div>
   </section>
 
   <main>
-    <section class="section">
+    <!-- Live Playable WebGL Armada Showcase -->
+    <section class="section" id="play">
       <div class="container">
         <div class="section-header">
-          <h2 class="gold-text">Two Fleets. One Strait.</h2>
-          <p>Set in the English Channel in 1340, Armada pits defender against raider across hidden 12&times;12 waters.</p>
+          <div class="section-eyebrow">Interactive 3D Edition</div>
+          <h2 class="gold-text">Command the Strait Right Here</h2>
+          <p>Launch Armada&rsquo;s live WebGL edition directly in your browser—real-time ocean, medieval cogs, wind drift, and fire.</p>
         </div>
-        <div class="grid-3">
-          <article class="card">
-            <h3>Defend or Raid</h3>
-            <p>Guard the harbour town before its jetties, or strike from the open sea beyond the central isle. As the defending fleet falls, the town itself darkens and catches fire.</p>
-          </article>
-          <article class="card">
-            <h3>Wind, Smoke &amp; Flame</h3>
-            <p>Read the wind compass before every salvo—strong gusts can carry shots off course. Struck hulls burn across turns unless doused, spreading danger across the strait.</p>
-          </article>
-          <article class="card">
-            <h3>Solo or Game Center</h3>
-            <p>Match wits against the Admiral in solo skirmishes, or challenge friends and rivals asynchronously through Game Center turn-based matches.</p>
-          </article>
+
+        <div class="play-shell">
+          <div class="play-toolbar">
+            <div class="play-status">
+              <span class="play-dot"></span>
+              <span>Armada WebGL &middot; English Channel 1340</span>
+            </div>
+            <div class="play-actions">
+              <a href="play/" target="_blank" rel="noopener">Open Fullscreen &nearr;</a>
+              <a href="#download">Get iOS App</a>
+            </div>
+          </div>
+
+          <div class="play-viewport" id="play-viewport">
+            <div class="play-poster" id="play-poster">
+              <h3 class="gold-text">Hoist the Sails</h3>
+              <p>Face the Admiral in a live 3D turn-based naval skirmish right in your browser.</p>
+              <button class="btn btn-primary" id="launch-game" type="button">Set Sail Now</button>
+            </div>
+          </div>
+
+          <div class="play-caption">
+            Solo play runs right here in your browser. Download Armada on iPhone &amp; iPad for native Metal rendering and Game Center multiplayer.
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section" style="padding-top: 12px;">
+    <!-- Six Commands of War -->
+    <section class="section" id="tactics" style="padding-top: 16px;">
       <div class="container">
         <div class="section-header">
+          <div class="section-eyebrow">Real Tactics &middot; 12&times;12 Strait</div>
           <h2 class="gold-text">Six Commands of War</h2>
-          <p>Every turn demands a choice between firepower, reconnaissance, manoeuvre, and survival.</p>
+          <p>Every turn weighs firepower, reconnaissance, manoeuvre, and survival against shifting Channel winds.</p>
         </div>
-        <div class="grid-3">
-          <article class="card">
-            <h3>Fire</h3>
-            <p>Loose a aimed cannon shot at a single square on the enemy grid. A direct hit earns another turn.</p>
+
+        <div class="commands-grid">
+          <article class="cmd-card">
+            <div class="cmd-medal" aria-hidden="true">&#9678;</div>
+            <div>
+              <h3>Fire</h3>
+              <p>Loose an aimed cannon shot across the strait. Watch the wind compass—strong gusts can carry salvos off course.</p>
+            </div>
           </article>
-          <article class="card">
-            <h3>Broadside</h3>
-            <p>Unleash a sweeping multi-square volley from your surviving heavy war cogs to shatter hidden formations.</p>
+          <article class="cmd-card">
+            <div class="cmd-medal" aria-hidden="true">&#8801;</div>
+            <div>
+              <h3>Broadside</h3>
+              <p>Unleash a sweeping multi-square volley from your surviving heavy war cogs to break hidden formations.</p>
+            </div>
           </article>
-          <article class="card">
-            <h3>Fire Arrows</h3>
-            <p>Ignite enemy decks and rigging so damaged ships continue burning over subsequent turns.</p>
+          <article class="cmd-card">
+            <div class="cmd-medal" aria-hidden="true">&#10040;</div>
+            <div>
+              <h3>Fire Arrows</h3>
+              <p>Set enemy sails and timber ablaze so struck hulls keep burning across subsequent turns unless doused.</p>
+            </div>
           </article>
-          <article class="card">
-            <h3>Scout</h3>
-            <p>Send a fast scout across the strait to reveal whether enemy vessels lurk within a target sector.</p>
+          <article class="cmd-card">
+            <div class="cmd-medal" aria-hidden="true">&#9737;</div>
+            <div>
+              <h3>Scout</h3>
+              <p>Dispatch a fast vessel to sweep a sector of the foe&rsquo;s waters and expose where their cogs lie hidden.</p>
+            </div>
           </article>
-          <article class="card">
-            <h3>Sail</h3>
-            <p>Reposition your nimblest vessels mid-battle to slip out of the foe&rsquo;s range and foil their tracking.</p>
+          <article class="cmd-card">
+            <div class="cmd-medal" aria-hidden="true">&#9651;</div>
+            <div>
+              <h3>Sail</h3>
+              <p>Reposition your nimblest ships mid-battle to slip away from incoming fire and throw off enemy tracking.</p>
+            </div>
           </article>
-          <article class="card">
-            <h3>Douse</h3>
-            <p>Extinguish flames aboard your own burning cogs before fire claims the hull—and the harbour behind it.</p>
+          <article class="cmd-card">
+            <div class="cmd-medal" aria-hidden="true">&#9670;</div>
+            <div>
+              <h3>Douse</h3>
+              <p>Quench raging flames aboard your own vessels before fire claims the hull—and brings ruin to the harbour.</p>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section" id="gallery" style="padding-top: 12px;">
+    <!-- Dramatic Stakes Banner -->
+    <section class="stakes-band">
+      <div class="container">
+        <h2 class="gold-text">Lose the Fleet, Lose the Town</h2>
+        <div class="ornament">
+          <span class="diamond"></span>
+          <span>Defend or Raid</span>
+          <span class="diamond"></span>
+        </div>
+        <p>Every war cog guards the harbour behind it. As the defending fleet sinks, smoke rises over the roofs and the town itself burns at dusk.</p>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="section" id="gallery">
       <div class="container">
         <div class="section-header">
-          <h2 class="gold-text">Captured in Real Time</h2>
-          <p>An FFT-simulated ocean, a procedural harbour town with townsfolk, wind-driven sails, and dynamic fire.</p>
+          <div class="section-eyebrow">Captured on iPhone</div>
+          <h2 class="gold-text">A Living Medieval Sea</h2>
+          <p>Real-time FFT ocean waves, procedural harbour town with townsfolk, wind-filled sails, and dynamic fire.</p>
         </div>
+
         <div class="gallery">
           <figure class="shot">
             <img src="images/fleet.jpg" alt="Medieval war cogs at the waterline" loading="lazy">
             <figcaption>Command the fleet of 1340</figcaption>
           </figure>
           <figure class="shot">
-            <img src="images/choose-side.jpg" alt="Choose to defend the harbour or raid it" loading="lazy">
+            <img src="images/choose-side.jpg" alt="Defend the harbour or raid it" loading="lazy">
             <figcaption>Defend the harbour or raid it</figcaption>
           </figure>
           <figure class="shot">
-            <img src="images/muster.jpg" alt="Muster thy fleet on the 12x12 grid" loading="lazy">
-            <figcaption>Muster 14 ships across the strait</figcaption>
+            <img src="images/muster.jpg" alt="Muster 14 ships across the strait" loading="lazy">
+            <figcaption>Muster thy fleet</figcaption>
           </figure>
           <figure class="shot">
-            <img src="images/battle.jpg" alt="Battle under way with wind compass and abilities" loading="lazy">
+            <img src="images/battle.jpg" alt="Mid-battle view with wind compass and abilities" loading="lazy">
             <figcaption>Wind, scouts, and flame</figcaption>
           </figure>
           <figure class="shot">
             <img src="images/town-burns.jpg" alt="Harbour town burning at dusk" loading="lazy">
-            <figcaption>Lose the fleet, lose the town</figcaption>
+            <figcaption>The harbour burns as ships fall</figcaption>
           </figure>
           <figure class="shot">
             <img src="images/victory.jpg" alt="Victory over a burning enemy fleet" loading="lazy">
             <figcaption>The day is ours</figcaption>
           </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simple Download CTA -->
+    <section class="section" id="download" style="padding-top: 12px;">
+      <div class="container">
+        <div class="download-box">
+          <img src="images/icon.png" alt="Armada App Icon">
+          <h2 class="gold-text">Download Armada</h2>
+          <p>Available for iPhone and iPad. Face the Admiral solo or challenge rivals asynchronously through Apple Game Center.</p>
+          <div class="cta-row">
+            <!-- Replace href with your live https://apps.apple.com/app/id... URL once published -->
+            <a class="btn btn-primary" href="https://apps.apple.com/" target="_blank" rel="noopener">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.7-.115 1.85-1 2.96 1.07.08 2.16-.52 2.82-1.33z"/></svg>
+              <span>Download on the App Store</span>
+            </a>
+            <a class="btn btn-ghost" href="play/">Play Browser Edition</a>
+          </div>
         </div>
       </div>
     </section>
@@ -137,6 +217,7 @@
     <div class="container">
       <div class="footer-links">
         <a href="./">Overview</a>
+        <a href="play/">Play Demo</a>
         <a href="support/">Support</a>
         <a href="privacy/">Privacy Policy</a>
         <a href="mailto:unibodydesignnn@gmail.com">Contact</a>
@@ -144,5 +225,21 @@
       <p>&copy; 2026 Armada. Built for iPhone and iPad.</p>
     </div>
   </footer>
+
+  <script>
+    const launchBtn = document.getElementById('launch-game');
+    const viewport = document.getElementById('play-viewport');
+    const poster = document.getElementById('play-poster');
+    if (launchBtn && viewport && poster) {
+      launchBtn.addEventListener('click', () => {
+        const iframe = document.createElement('iframe');
+        iframe.src = 'play/index.html?embed=1';
+        iframe.title = 'Armada — Playable 3D Naval Warfare';
+        iframe.allow = 'autoplay; fullscreen';
+        poster.remove();
+        viewport.appendChild(iframe);
+      });
+    }
+  </script>
 </body>
 </html>
