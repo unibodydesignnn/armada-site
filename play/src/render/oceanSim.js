@@ -30,9 +30,11 @@ export class OceanSimulation {
     };
     this.needsSpectrumInit = true;
 
+    this.hasFloatRT = renderer.extensions.has('EXT_color_buffer_float');
+    const rtType = this.hasFloatRT ? THREE.FloatType : THREE.HalfFloatType;
     const float = (count = 1) => {
       const rt = new THREE.WebGLRenderTarget(N, N, {
-        count, type: THREE.FloatType, format: THREE.RGBAFormat, depthBuffer: false,
+        count, type: rtType, format: THREE.RGBAFormat, depthBuffer: false,
         minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false,
       });
       return rt;
@@ -59,10 +61,11 @@ export class OceanSimulation {
     this.current = 0;
     const rb = OceanSimulation.readbackSize;
     this.readbackRT = new THREE.WebGLRenderTarget(rb, rb, {
-      type: THREE.FloatType, format: THREE.RGBAFormat, depthBuffer: false,
+      type: rtType, format: THREE.RGBAFormat, depthBuffer: false,
       minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
     });
     this.readback = new Float32Array(rb * rb * 4);
+    this.readbackHalf = this.hasFloatRT ? null : new Uint16Array(rb * rb * 4);
 
     this.params = {
       uSpectrum: { value: new THREE.Vector4() },
@@ -142,7 +145,15 @@ export class OceanSimulation {
     this.readbackMat.uniforms.uDisp.value = this.combine[next].textures[0];
     this.pass(this.readbackMat, this.readbackRT);
     const rb = OceanSimulation.readbackSize;
-    this.renderer.readRenderTargetPixels(this.readbackRT, 0, 0, rb, rb, this.readback);
+    if (this.hasFloatRT) {
+      this.renderer.readRenderTargetPixels(this.readbackRT, 0, 0, rb, rb, this.readback);
+    } else {
+      this.renderer.readRenderTargetPixels(this.readbackRT, 0, 0, rb, rb, this.readbackHalf);
+      const fromHalf = THREE.DataUtils.fromHalfFloat;
+      for (let i = 0; i < this.readbackHalf.length; i++) {
+        this.readback[i] = fromHalf(this.readbackHalf[i]);
+      }
+    }
   }
 
   /** Bilinearly sampled displacement (ocean metres) at an ocean-space uv (tiles every 1.0). */

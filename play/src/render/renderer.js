@@ -133,9 +133,12 @@ export class ArmadaRenderer {
     });
     gl.autoClear = false;
     gl.setPixelRatio(1);
-    if (!gl.extensions.has('EXT_color_buffer_float')) {
-      throw new Error('This browser cannot render to floating-point targets (EXT_color_buffer_float).');
+    const hasFloatRT = gl.extensions.has('EXT_color_buffer_float');
+    const hasHalfFloatRT = hasFloatRT || gl.extensions.has('EXT_color_buffer_half_float');
+    if (!hasHalfFloatRT) {
+      throw new Error('This browser cannot render to floating-point targets.');
     }
+    this.floatRTType = hasFloatRT ? THREE.FloatType : THREE.HalfFloatType;
     this.gl = gl;
     this.dummyCamera = new THREE.Camera();
 
@@ -1104,7 +1107,7 @@ export class ArmadaRenderer {
     });
     scene.depthTexture = depth;
     const dist = scene.textures[1];
-    dist.type = THREE.FloatType;
+    dist.type = this.floatRTType;
     dist.format = THREE.RedFormat;
     dist.minFilter = dist.magFilter = THREE.NearestFilter;
     const composite = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, depthBuffer: true, minFilter: THREE.LinearFilter });
