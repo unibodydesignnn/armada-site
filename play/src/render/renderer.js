@@ -941,7 +941,7 @@ export class ArmadaRenderer {
       const tint = [1, 1, 1, ship.id * 0.37];
       if (isSunk(ship)) {
         opaque.add(`cog${ship.length}`, m, tint);
-      } else if (game.phase === 'menu' && this.seaMenu.sideView) {
+      } else if (this.showcaseMode || (game.phase === 'menu' && this.seaMenu.sideView)) {
         opaque.add(`cog${ship.length}`, m, tint);
         crew(ship, m, opaque, 0);
       } else if (fade > 0.01) {

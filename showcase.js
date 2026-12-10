@@ -17,12 +17,12 @@ const silentSound = {
   start() {},
 };
 
-// Single cinematic waterline camera angle looking across the great cogs toward the harbour town.
+// Elevated 3/4 angle overlooking both the defender fleet, central isle, and raider fleet.
 const SHOWCASE_POSE = {
-  target: [-1.0, 1.1, 14.0],
-  yaw: 3.55,
-  pitch: 0.13,
-  distance: 18.5,
+  target: [0.0, 0.0, 2.0],
+  yaw: 1.05,
+  pitch: 0.56,
+  distance: 52.0,
 };
 
 async function boot() {
