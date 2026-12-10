@@ -158,6 +158,7 @@ export class ArmadaRenderer {
     this.poses = new Map();
     this.particles = new ParticleSystem();
     this.dragging = false;
+    this.showcaseMode = false;
     this.voyages = new Map();
     this.shownPose = new Map();
     this.aimedPose = new Map();
@@ -869,7 +870,7 @@ export class ArmadaRenderer {
     const opaque = new DrawList(), ghosts = new DrawList(), highlights = new DrawList();
     opaque.add('terrain', [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
     opaque.add('town', [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
-    const tm = this.seaMenu.titleTransform;
+    const tm = this.showcaseMode ? null : this.seaMenu.titleTransform;
     if (tm) opaque.add('title', tm);
     opaque.add('sails', mul(translation(this.town.windmillHub), rotationZ(time * 0.6)));
 
@@ -1077,8 +1078,13 @@ export class ArmadaRenderer {
     F.waterScatter.set(...this.waterScatter);
     F.terrain.set(Terrain.minX, Terrain.minZ, Terrain.size, 0);
     const gp = GridLayout.player, ge = GridLayout.enemy;
-    F.gridPlayer.set(gp.minX, gp.minZ, gp.cell, Board.size);
-    F.gridEnemy.set(ge.minX, ge.minZ, ge.cell, Board.size);
+    if (this.showcaseMode) {
+      F.gridPlayer.set(0, 0, 1, 0);
+      F.gridEnemy.set(0, 0, 1, 0);
+    } else {
+      F.gridPlayer.set(gp.minX, gp.minZ, gp.cell, Board.size);
+      F.gridEnemy.set(ge.minX, ge.minZ, ge.cell, Board.size);
+    }
     F.waterGrid.set(gx, gz, WATER_SPAN, WATER_RESOLUTION);
     F.cameraRight.set(view[0], view[4], view[8], 0);
     F.cameraUp.set(view[1], view[5], view[9], 0);
@@ -1246,7 +1252,7 @@ export class ArmadaRenderer {
       gl.render(this.ghostScene, this.dummyCamera);
     }
     if (!draws.highlights.isEmpty) gl.render(this.highlightScene, this.dummyCamera);
-    const labels = this.seaMenu.labels();
+    const labels = this.showcaseMode ? [] : this.seaMenu.labels();
     this.syncLabels(labels);
     if (labels.length) gl.render(this.labelScene, this.dummyCamera);
     if (pCount > 0) gl.render(this.particleScene, this.dummyCamera);

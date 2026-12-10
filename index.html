@@ -2,244 +2,222 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Armada — Medieval Naval Warfare (1340)</title>
-  <meta name="description" content="Command a 14th-century fleet of war cogs in the English Channel. Play the live 3D browser edition or download Armada for iPhone and iPad.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070d19">
+  <title>Armada — Anno Domini MCCCXL</title>
+  <meta name="description" content="Turn-based medieval naval warfare for iPhone and iPad. Set in the English Channel, 1340.">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root {
+      --navy: #070d19;
+      --ivory: #f5ebd4;
+      --gold-hi: #ffe8ad;
+      --gold-mid: #dbb061;
+      --gold-lo: #9a6e2d;
+      --serif: "Baskerville", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--navy);
+      color: var(--ivory);
+      font-family: var(--serif);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Static fallback backdrop until WebGL2 canvas paints its first frame */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: url("images/fleet.jpg") center 55% / cover no-repeat;
+      z-index: 0;
+    }
+
+    /* Fullscreen live 3D WebGL ocean + medieval war cogs */
+    #sea {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+
+    #sea.ready {
+      opacity: 1;
+    }
+
+    /* Cinematic top & bottom scrims for crisp gold typography over the live sky/water */
+    .scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(6, 11, 22, 0.72) 0%, rgba(6, 11, 22, 0.14) 34%, rgba(6, 11, 22, 0.08) 62%, rgba(6, 11, 22, 0.82) 100%);
+    }
+
+    /* Minimal full-viewport overlay: Title at top, single Download button at bottom */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      padding: max(54px, env(safe-area-inset-top) + 32px) 24px max(34px, env(safe-area-inset-bottom) + 22px);
+      pointer-events: none;
+    }
+
+    .title-block {
+      pointer-events: auto;
+    }
+
+    h1 {
+      font-size: clamp(2.8rem, 7.5vw, 5.2rem);
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      padding-left: 0.24em;
+      line-height: 1.05;
+      background: linear-gradient(180deg, var(--gold-hi) 0%, var(--gold-mid) 52%, var(--gold-lo) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.65));
+    }
+
+    .ornament {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+      color: var(--gold-hi);
+      font-size: clamp(0.72rem, 1.5vw, 0.88rem);
+      letter-spacing: 0.30em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+    }
+
+    .ornament::before,
+    .ornament::after {
+      content: "";
+      width: clamp(36px, 8vw, 84px);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-mid));
+    }
+
+    .ornament::after {
+      background: linear-gradient(90deg, var(--gold-mid), transparent);
+    }
+
+    .diamond {
+      width: 6px;
+      height: 6px;
+      background: var(--gold-hi);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .bottom-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      pointer-events: auto;
+    }
+
+    /* Single clean Download for iOS button */
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      padding: 16px 34px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-family: var(--serif);
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #070d19;
+      background: linear-gradient(180deg, var(--gold-hi) 0%, var(--gold-mid) 54%, var(--gold-lo) 100%);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 28px rgba(219, 176, 97, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.7), 0 0 38px rgba(255, 232, 173, 0.38);
+    }
+
+    .legal-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .legal-links a {
+      color: rgba(245, 235, 212, 0.72);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .legal-links a:hover {
+      color: var(--gold-hi);
+    }
+
+    .legal-links span {
+      color: rgba(219, 176, 97, 0.45);
+    }
+  </style>
 </head>
 <body>
-  <header class="site-nav">
-    <div class="container nav-inner">
-      <a class="brand" href="./">
-        <img src="images/icon.png" alt="Armada icon">
-        <span>ARMADA</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#play">Play</a>
-        <a href="#tactics">Tactics</a>
-        <a href="#gallery">Gallery</a>
-        <a href="support/">Support</a>
-        <a href="privacy/">Privacy</a>
-        <a class="nav-dl" href="#download">Download</a>
-      </nav>
-    </div>
-  </header>
+  <div class="backdrop" aria-hidden="true"></div>
+  <canvas id="sea"></canvas>
+  <div class="scrim" aria-hidden="true"></div>
 
-  <section class="hero">
-    <div class="hero-bg" aria-hidden="true"></div>
-    <div class="container hero-content">
-      <img class="hero-icon" src="images/icon.png" alt="Armada App Icon">
-      <h1 class="gold-text">ARMADA</h1>
+  <main class="stage">
+    <header class="title-block">
+      <h1>ARMADA</h1>
       <div class="ornament">
         <span class="diamond"></span>
         <span>Anno Domini MCCCXL</span>
         <span class="diamond"></span>
       </div>
-      <p class="hero-sub">Turn-based medieval naval warfare on a living English Channel—command 14 war cogs, read the wind, and burn the foe&rsquo;s fleet.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#download">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.7-.115 1.85-1 2.96 1.07.08 2.16-.52 2.82-1.33z"/></svg>
-          <span>Download for iOS</span>
-        </a>
-        <a class="btn btn-ghost" href="#play">Play Live in Browser</a>
-      </div>
-      <div class="hero-meta">iPhone &amp; iPad &nbsp;&middot;&nbsp; Metal 3D Ocean &nbsp;&middot;&nbsp; Game Center Multiplayer</div>
+    </header>
+
+    <div class="bottom-block">
+      <!-- Replace href with your live https://apps.apple.com/app/id... URL once published -->
+      <a class="download-btn" href="https://apps.apple.com/" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.7-1.15 1.85-1 2.96 1.07.08 2.16-.52 2.82-1.33z"/></svg>
+        <span>Download for iOS</span>
+      </a>
+      <nav class="legal-links" aria-label="Links">
+        <a href="support/">Support</a>
+        <span>&middot;</span>
+        <a href="privacy/">Privacy Policy</a>
+      </nav>
     </div>
-  </section>
-
-  <main>
-    <!-- Live Playable WebGL Armada Showcase -->
-    <section class="section" id="play">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-eyebrow">Interactive 3D Edition</div>
-          <h2 class="gold-text">Command the Strait Right Here</h2>
-          <p>Launch Armada&rsquo;s live WebGL edition directly in your browser—real-time ocean, medieval cogs, wind drift, and fire.</p>
-        </div>
-
-        <div class="play-shell">
-          <div class="play-toolbar">
-            <div class="play-status">
-              <span class="play-dot"></span>
-              <span>Armada WebGL &middot; English Channel 1340</span>
-            </div>
-            <div class="play-actions">
-              <a href="play/" target="_blank" rel="noopener">Open Fullscreen &nearr;</a>
-              <a href="#download">Get iOS App</a>
-            </div>
-          </div>
-
-          <div class="play-viewport" id="play-viewport">
-            <div class="play-poster" id="play-poster">
-              <h3 class="gold-text">Hoist the Sails</h3>
-              <p>Face the Admiral in a live 3D turn-based naval skirmish right in your browser.</p>
-              <button class="btn btn-primary" id="launch-game" type="button">Set Sail Now</button>
-            </div>
-          </div>
-
-          <div class="play-caption">
-            Solo play runs right here in your browser. Download Armada on iPhone &amp; iPad for native Metal rendering and Game Center multiplayer.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Six Commands of War -->
-    <section class="section" id="tactics" style="padding-top: 16px;">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-eyebrow">Real Tactics &middot; 12&times;12 Strait</div>
-          <h2 class="gold-text">Six Commands of War</h2>
-          <p>Every turn weighs firepower, reconnaissance, manoeuvre, and survival against shifting Channel winds.</p>
-        </div>
-
-        <div class="commands-grid">
-          <article class="cmd-card">
-            <div class="cmd-medal" aria-hidden="true">&#9678;</div>
-            <div>
-              <h3>Fire</h3>
-              <p>Loose an aimed cannon shot across the strait. Watch the wind compass—strong gusts can carry salvos off course.</p>
-            </div>
-          </article>
-          <article class="cmd-card">
-            <div class="cmd-medal" aria-hidden="true">&#8801;</div>
-            <div>
-              <h3>Broadside</h3>
-              <p>Unleash a sweeping multi-square volley from your surviving heavy war cogs to break hidden formations.</p>
-            </div>
-          </article>
-          <article class="cmd-card">
-            <div class="cmd-medal" aria-hidden="true">&#10040;</div>
-            <div>
-              <h3>Fire Arrows</h3>
-              <p>Set enemy sails and timber ablaze so struck hulls keep burning across subsequent turns unless doused.</p>
-            </div>
-          </article>
-          <article class="cmd-card">
-            <div class="cmd-medal" aria-hidden="true">&#9737;</div>
-            <div>
-              <h3>Scout</h3>
-              <p>Dispatch a fast vessel to sweep a sector of the foe&rsquo;s waters and expose where their cogs lie hidden.</p>
-            </div>
-          </article>
-          <article class="cmd-card">
-            <div class="cmd-medal" aria-hidden="true">&#9651;</div>
-            <div>
-              <h3>Sail</h3>
-              <p>Reposition your nimblest ships mid-battle to slip away from incoming fire and throw off enemy tracking.</p>
-            </div>
-          </article>
-          <article class="cmd-card">
-            <div class="cmd-medal" aria-hidden="true">&#9670;</div>
-            <div>
-              <h3>Douse</h3>
-              <p>Quench raging flames aboard your own vessels before fire claims the hull—and brings ruin to the harbour.</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Dramatic Stakes Banner -->
-    <section class="stakes-band">
-      <div class="container">
-        <h2 class="gold-text">Lose the Fleet, Lose the Town</h2>
-        <div class="ornament">
-          <span class="diamond"></span>
-          <span>Defend or Raid</span>
-          <span class="diamond"></span>
-        </div>
-        <p>Every war cog guards the harbour behind it. As the defending fleet sinks, smoke rises over the roofs and the town itself burns at dusk.</p>
-      </div>
-    </section>
-
-    <!-- Gallery -->
-    <section class="section" id="gallery">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-eyebrow">Captured on iPhone</div>
-          <h2 class="gold-text">A Living Medieval Sea</h2>
-          <p>Real-time FFT ocean waves, procedural harbour town with townsfolk, wind-filled sails, and dynamic fire.</p>
-        </div>
-
-        <div class="gallery">
-          <figure class="shot">
-            <img src="images/fleet.jpg" alt="Medieval war cogs at the waterline" loading="lazy">
-            <figcaption>Command the fleet of 1340</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="images/choose-side.jpg" alt="Defend the harbour or raid it" loading="lazy">
-            <figcaption>Defend the harbour or raid it</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="images/muster.jpg" alt="Muster 14 ships across the strait" loading="lazy">
-            <figcaption>Muster thy fleet</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="images/battle.jpg" alt="Mid-battle view with wind compass and abilities" loading="lazy">
-            <figcaption>Wind, scouts, and flame</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="images/town-burns.jpg" alt="Harbour town burning at dusk" loading="lazy">
-            <figcaption>The harbour burns as ships fall</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="images/victory.jpg" alt="Victory over a burning enemy fleet" loading="lazy">
-            <figcaption>The day is ours</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- Simple Download CTA -->
-    <section class="section" id="download" style="padding-top: 12px;">
-      <div class="container">
-        <div class="download-box">
-          <img src="images/icon.png" alt="Armada App Icon">
-          <h2 class="gold-text">Download Armada</h2>
-          <p>Available for iPhone and iPad. Face the Admiral solo or challenge rivals asynchronously through Apple Game Center.</p>
-          <div class="cta-row">
-            <!-- Replace href with your live https://apps.apple.com/app/id... URL once published -->
-            <a class="btn btn-primary" href="https://apps.apple.com/" target="_blank" rel="noopener">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.7-.115 1.85-1 2.96 1.07.08 2.16-.52 2.82-1.33z"/></svg>
-              <span>Download on the App Store</span>
-            </a>
-            <a class="btn btn-ghost" href="play/">Play Browser Edition</a>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-links">
-        <a href="./">Overview</a>
-        <a href="play/">Play Demo</a>
-        <a href="support/">Support</a>
-        <a href="privacy/">Privacy Policy</a>
-        <a href="mailto:unibodydesignnn@gmail.com">Contact</a>
-      </div>
-      <p>&copy; 2026 Armada. Built for iPhone and iPad.</p>
-    </div>
-  </footer>
-
-  <script>
-    const launchBtn = document.getElementById('launch-game');
-    const viewport = document.getElementById('play-viewport');
-    const poster = document.getElementById('play-poster');
-    if (launchBtn && viewport && poster) {
-      launchBtn.addEventListener('click', () => {
-        const iframe = document.createElement('iframe');
-        iframe.src = 'play/index.html?embed=1';
-        iframe.title = 'Armada — Playable 3D Naval Warfare';
-        iframe.allow = 'autoplay; fullscreen';
-        poster.remove();
-        viewport.appendChild(iframe);
-      });
-    }
-  </script>
+  <script type="module" src="showcase.js"></script>
 </body>
 </html>
