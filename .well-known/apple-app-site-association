@@ -1,0 +1,19 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "P8H8Z2Y258.unibodydesignn.Armada"
+        ],
+        "components": [
+          {
+            "/": "/join"
+          },
+          {
+            "/": "/join/*"
+          }
+        ]
+      }
+    ]
+  }
+}
